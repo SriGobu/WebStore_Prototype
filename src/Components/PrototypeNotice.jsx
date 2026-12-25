@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 const STORAGE_KEY = "prototype-notice:webstore";
 const GITHUB_URL = "https://github.com/SriGobu";
@@ -7,6 +7,8 @@ const PORTFOLIO_URL = "";
 const EMAIL = "srigobu247@gmail.com";
 
 export default function PrototypeNotice() {
+  const dialogRef = useRef(null);
+  const gotItRef = useRef(null);
   const [visible, setVisible] = useState(() => {
     try {
       return sessionStorage.getItem(STORAGE_KEY) !== "1";
@@ -21,16 +23,28 @@ export default function PrototypeNotice() {
     } catch {
       // Ignore storage errors in restricted environments
     }
+    if (dialogRef.current?.open) {
+      dialogRef.current.close();
+    }
     setVisible(false);
   };
 
   useEffect(() => {
     if (!visible) return;
-    const onKeyDown = (e) => {
-      if (e.key === "Escape") dismiss();
+    const dialog = dialogRef.current;
+    if (!dialog) return;
+    if (!dialog.open) {
+      dialog.showModal();
+    }
+    gotItRef.current?.focus();
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      if (dialog.open) {
+        dialog.close();
+      }
     };
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
   }, [visible]);
 
   if (!visible) return null;
@@ -40,11 +54,13 @@ export default function PrototypeNotice() {
       <style>{`
         .pn-card {
           position: fixed;
-          bottom: 20px;
-          right: 20px;
+          top: 48px;
+          left: 50%;
+          transform: translateX(-50%);
+          margin: 0;
           z-index: 9999;
-          max-width: 360px;
-          width: calc(100vw - 40px);
+          max-width: 420px;
+          width: calc(100% - 32px);
           background-color: #F4EEE2;
           color: #2B2A2D;
           border: 1px solid #D9C3A0;
@@ -58,13 +74,14 @@ export default function PrototypeNotice() {
           box-sizing: border-box;
           text-align: left;
         }
+        .pn-card::backdrop {
+          background: rgba(0, 0, 0, 0.55);
+        }
         @media (max-width: 479px) {
           .pn-card {
-            left: 12px;
-            right: 12px;
-            bottom: 12px;
+            top: 12px;
+            width: calc(100% - 24px);
             max-width: none;
-            width: auto;
           }
         }
         .pn-close {
@@ -134,12 +151,16 @@ export default function PrototypeNotice() {
           cursor: not-allowed;
         }
       `}</style>
-      <div
+      <dialog
+        ref={dialogRef}
         className="pn-card"
-        role="dialog"
-        aria-modal="false"
+        aria-modal="true"
         aria-labelledby="pn-title"
         aria-describedby="pn-body"
+        onCancel={(e) => {
+          e.preventDefault();
+          dismiss();
+        }}
       >
         <div
           style={{
@@ -209,7 +230,7 @@ export default function PrototypeNotice() {
             <span style={{ fontSize: "12px", color: "#5E564A", fontWeight: 500 }}>
               Srigobu · Full Stack Developer
             </span>
-            <button type="button" className="pn-gotit" onClick={dismiss}>
+            <button ref={gotItRef} type="button" className="pn-gotit" onClick={dismiss}>
               Got it
             </button>
           </div>
@@ -284,7 +305,7 @@ export default function PrototypeNotice() {
             </a>
           </div>
         </div>
-      </div>
+      </dialog>
     </>
   );
 }
