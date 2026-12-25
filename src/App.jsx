@@ -17,6 +17,7 @@ import ProtectedRoute, {
   PublicOnlyRoute,
 } from "./Components/Common/ProtectedRoute";
 import Toast from "./Components/Common/Toast";
+import PrototypeNotice from "./Components/PrototypeNotice";
 import HomeRouter from "./Components/Common/HomeRouter";
 import ProfilePage from "./Pages/User/ProfilePage";
 import DeveloperPortal from "./Pages/Developer/DeveloperPortal";
@@ -40,6 +41,7 @@ function App() {
   return (
     <>
       <Toast message={toastMessage} onClose={() => setToastMessage("")} />
+      <PrototypeNotice />
       <Routes>
         {/* ── Main page: pick a role (User / Developer / Admin) ── */}
         <Route path={ROUTES.MAIN} element={<MainPage />} />
